@@ -12,7 +12,7 @@ from gymnasium.wrappers import (
 from nes_py.wrappers import JoypadSpace
 from torch.distributions import Categorical
 
-from mario_ppo.model import ActorCriticCNN
+from vizdoom_ppo.model import ActorCriticCNN
 
 WIDTH = 84
 HEIGHT = 84

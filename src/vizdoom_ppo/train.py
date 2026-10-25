@@ -15,8 +15,8 @@ from gymnasium.wrappers import (
 )
 from nes_py.wrappers import JoypadSpace
 
-from mario_ppo.model import ActorCriticCNN
-from mario_ppo.buffer import RolloutBuffer
+from vizdoom_ppo.model import ActorCriticCNN
+from vizdoom_ppo.buffer import RolloutBuffer
 
 
 WIDTH = 84
