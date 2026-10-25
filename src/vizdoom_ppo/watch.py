@@ -7,7 +7,6 @@ from vizdoom_ppo.checkpoint import latest_checkpoint
 from vizdoom_ppo.env import FRAME_SKIP, HEIGHT, NUM_FRAMES, WIDTH, make_env
 from vizdoom_ppo.model import ActorCriticCNN
 
-SEED = 123
 EPISODES = 100
 FPS = 35.0
 STEP_DURATION = FRAME_SKIP / FPS
@@ -25,7 +24,7 @@ def watch():
     model.eval()
 
     for _ in range(EPISODES):
-        obs, _ = env.reset(seed=SEED)
+        obs, _ = env.reset()
         done = False
         while not done:
             obs_tensor = torch.tensor(obs, dtype=torch.float32).to(device) / 255.0

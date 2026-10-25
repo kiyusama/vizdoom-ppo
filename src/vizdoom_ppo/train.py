@@ -15,7 +15,6 @@ from vizdoom_ppo.env import HEIGHT, NUM_FRAMES, WIDTH, make_env
 from vizdoom_ppo.model import ActorCriticCNN
 
 # ハイパーパラメータ
-SEED = 123
 NUM_ENVS = 8
 TOTAL_STEPS = 5000000
 ROLLOUT_INTERVAL = 512
@@ -143,7 +142,7 @@ def train():
     save_dir.mkdir(parents=True, exist_ok=True)
 
     steps = 0
-    obs, _ = envs.reset(seed=SEED)
+    obs, _ = envs.reset()
     pbar = tqdm(total=TOTAL_STEPS)
     while steps < TOTAL_STEPS:
         for step in range(ROLLOUT_INTERVAL):
