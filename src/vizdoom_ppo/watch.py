@@ -1,44 +1,22 @@
 import time
 from pathlib import Path
-import gymnasium as gym
+
 import torch
-from gym_super_mario_bros.actions import SIMPLE_MOVEMENT
-from gymnasium.wrappers import (
-    FrameStackObservation,
-    GrayscaleObservation,
-    MaxAndSkipObservation,
-    ResizeObservation,
-)
-from nes_py.wrappers import JoypadSpace
 from torch.distributions import Categorical
 
+from vizdoom_ppo.env import FRAME_SKIP, HEIGHT, NUM_FRAMES, WIDTH, make_env
 from vizdoom_ppo.model import ActorCriticCNN
 
-WIDTH = 84
-HEIGHT = 84
-NUM_FRAMES = 4
-
 SEED = 123
-FRAME_SKIP = 4
 EPISODES = 100
-FPS = 60.0
+FPS = 35.0
 STEP_DURATION = FRAME_SKIP / FPS
 
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 
-def make_env():
-    env = gym.make("SuperMarioBros-1-1-v0", render_mode="human")
-    env = JoypadSpace(env, SIMPLE_MOVEMENT)
-    env = MaxAndSkipObservation(env, skip=FRAME_SKIP)
-    env = GrayscaleObservation(env)
-    env = ResizeObservation(env, (WIDTH, HEIGHT))
-    env = FrameStackObservation(env, NUM_FRAMES)
-    return env
-
-
 def watch():
-    env = make_env()
+    env = make_env(render_mode="human")
     act_dim = env.action_space.n
 
     model = ActorCriticCNN(NUM_FRAMES, act_dim, WIDTH, HEIGHT).to(device)

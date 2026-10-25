@@ -220,3 +220,6 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# ViZDoom が実行時に生成する設定ファイル
+_vizdoom.ini

@@ -1,27 +1,17 @@
+from functools import partial
+from pathlib import Path
+
+import gymnasium as gym
+import numpy as np
 import torch
 import torch.nn as nn
 from torch.distributions import Categorical
 from torch.utils.tensorboard import SummaryWriter
-import numpy as np
-from pathlib import Path
 from tqdm import tqdm
-import gymnasium as gym
-from gym_super_mario_bros.actions import SIMPLE_MOVEMENT
-from gymnasium.wrappers import (
-    FrameStackObservation,
-    GrayscaleObservation,
-    MaxAndSkipObservation,
-    ResizeObservation,
-)
-from nes_py.wrappers import JoypadSpace
 
-from vizdoom_ppo.model import ActorCriticCNN
 from vizdoom_ppo.buffer import RolloutBuffer
-
-
-WIDTH = 84
-HEIGHT = 84
-NUM_FRAMES = 4
+from vizdoom_ppo.env import HEIGHT, NUM_FRAMES, WIDTH, make_env
+from vizdoom_ppo.model import ActorCriticCNN
 
 # ハイパーパラメータ
 SEED = 123
@@ -37,25 +27,14 @@ ENTROPY_COEF = 0.02
 EPOCHS = 10
 MINIBATCH_SIZE = 256
 MAX_GRAD_NORM = 0.5
-FRAME_SKIP = 4
 
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-
-
-def make_env():
-    env = gym.make("SuperMarioBros-1-1-v0")
-    env = JoypadSpace(env, SIMPLE_MOVEMENT)
-    env = MaxAndSkipObservation(env, skip=FRAME_SKIP)
-    env = GrayscaleObservation(env)
-    env = ResizeObservation(env, (WIDTH, HEIGHT))
-    env = FrameStackObservation(env, NUM_FRAMES)
-    return env
 
 
 # 並列ベクトル環境を作成
 def make_vec_envs():
     return gym.vector.AsyncVectorEnv(
-        [make_env for _ in range(NUM_ENVS)],
+        [partial(make_env, gamma=GAMMA) for _ in range(NUM_ENVS)],
         autoreset_mode=gym.vector.AutoresetMode.SAME_STEP,
     )
 
@@ -178,11 +157,6 @@ def train():
 
             next_obs, reward, terminated, truncated, info = envs.step(action.cpu().numpy())
             done = np.logical_or(terminated, truncated)
-
-            # ステージクリアしたら表示
-            if info["flag_get"].any():
-                tqdm.write(f"CLEAR! step={steps}")
-                torch.save(model.state_dict(), save_dir / f"model_elite_{steps}.pth")
 
             # bufferに保存
             buffer.add(
