@@ -15,9 +15,9 @@ from vizdoom_ppo.env import HEIGHT, NUM_FRAMES, WIDTH, make_env
 from vizdoom_ppo.model import ActorCriticCNN
 
 # ハイパーパラメータ
-NUM_ENVS = 64
+NUM_ENVS = 32
 TOTAL_STEPS = 5_000_000
-ROLLOUT_INTERVAL = 64
+ROLLOUT_INTERVAL = 128
 LR = 0.0001
 GAMMA = 0.99
 LAMBDA = 0.95
@@ -141,6 +141,9 @@ def train():
     save_dir = MODEL_DIR / f"{datetime.now():%Y%m%d_%H%M%S}"
     save_dir.mkdir(parents=True, exist_ok=True)
 
+    episode_returns = []
+    episode_lengths = []
+
     steps = 0
     obs, _ = envs.reset()
     pbar = tqdm(total=TOTAL_STEPS)
@@ -157,6 +160,12 @@ def train():
 
             next_obs, reward, terminated, truncated, info = envs.step(action.cpu().numpy())
             done = np.logical_or(terminated, truncated)
+
+            if "final_info" in info:
+                ep = info["final_info"]["episode"]
+                mask = info["final_info"]["_episode"]
+                episode_returns.extend(ep["r"][mask].tolist())
+                episode_lengths.extend(ep["l"][mask].tolist())
 
             # bufferに保存
             buffer.add(
@@ -187,6 +196,13 @@ def train():
         writer.add_scalar("loss/actor", losses["actor_loss"], steps)
         writer.add_scalar("loss/critic", losses["critic_loss"], steps)
         writer.add_scalar("loss/entropy", losses["entropy"], steps)
+
+        # 統計をログに
+        if episode_returns:
+            writer.add_scalar("episode/mean_return", np.mean(episode_returns), steps)
+            writer.add_scalar("episode/mean_length", np.mean(episode_lengths), steps)
+            episode_returns.clear()
+            episode_lengths.clear()
 
     pbar.close()
     save_checkpoint(save_dir / f"ckpt_{steps}.pt", model, optimizer, scheduler, steps)
