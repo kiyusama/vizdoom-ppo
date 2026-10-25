@@ -15,17 +15,17 @@ from vizdoom_ppo.env import HEIGHT, NUM_FRAMES, WIDTH, make_env
 from vizdoom_ppo.model import ActorCriticCNN
 
 # ハイパーパラメータ
-NUM_ENVS = 8
-TOTAL_STEPS = 5000000
-ROLLOUT_INTERVAL = 512
+NUM_ENVS = 64
+TOTAL_STEPS = 5_000_000
+ROLLOUT_INTERVAL = 64
 LR = 0.0001
 GAMMA = 0.99
 LAMBDA = 0.95
 CLIP_EPS = 0.2
 VALUE_COEF = 0.5
-ENTROPY_COEF = 0.02
-EPOCHS = 10
-MINIBATCH_SIZE = 256
+ENTROPY_COEF = 0.01
+EPOCHS = 4
+MINIBATCH_SIZE = 512
 MAX_GRAD_NORM = 0.5
 
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")

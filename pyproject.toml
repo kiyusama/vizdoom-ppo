@@ -28,7 +28,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.poe.tasks]
-run = "python -m vizdoom_ppo.train"
+train = "python -m vizdoom_ppo.train"
 watch = "python -m vizdoom_ppo.watch"
 tb = "tensorboard --logdir logs"
 lint = "ruff check . --fix"
