@@ -1,5 +1,5 @@
+from datetime import datetime
 from functools import partial
-from pathlib import Path
 
 import gymnasium as gym
 import numpy as np
@@ -10,6 +10,7 @@ from torch.utils.tensorboard import SummaryWriter
 from tqdm import tqdm
 
 from vizdoom_ppo.buffer import RolloutBuffer
+from vizdoom_ppo.checkpoint import MODEL_DIR, save_checkpoint
 from vizdoom_ppo.env import HEIGHT, NUM_FRAMES, WIDTH, make_env
 from vizdoom_ppo.model import ActorCriticCNN
 
@@ -19,7 +20,7 @@ NUM_ENVS = 8
 TOTAL_STEPS = 5000000
 ROLLOUT_INTERVAL = 512
 LR = 0.0001
-GAMMA = 0.9
+GAMMA = 0.99
 LAMBDA = 0.95
 CLIP_EPS = 0.2
 VALUE_COEF = 0.5
@@ -137,9 +138,9 @@ def train():
         total_iters=num_updates,
     )
 
-    # モデルの重み保存先
-    save_dir = Path("models")
-    save_dir.mkdir(exist_ok=True)
+    # チェックポイントの保存先
+    save_dir = MODEL_DIR / f"{datetime.now():%Y%m%d_%H%M%S}"
+    save_dir.mkdir(parents=True, exist_ok=True)
 
     steps = 0
     obs, _ = envs.reset(seed=SEED)
@@ -189,7 +190,7 @@ def train():
         writer.add_scalar("loss/entropy", losses["entropy"], steps)
 
     pbar.close()
-    torch.save(model.state_dict(), save_dir / f"model_{steps}.pth")
+    save_checkpoint(save_dir / f"ckpt_{steps}.pt", model, optimizer, scheduler, steps)
 
     envs.close()
     writer.close()

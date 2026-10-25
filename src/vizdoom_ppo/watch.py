@@ -1,9 +1,9 @@
 import time
-from pathlib import Path
 
 import torch
 from torch.distributions import Categorical
 
+from vizdoom_ppo.checkpoint import latest_checkpoint
 from vizdoom_ppo.env import FRAME_SKIP, HEIGHT, NUM_FRAMES, WIDTH, make_env
 from vizdoom_ppo.model import ActorCriticCNN
 
@@ -20,8 +20,8 @@ def watch():
     act_dim = env.action_space.n
 
     model = ActorCriticCNN(NUM_FRAMES, act_dim, WIDTH, HEIGHT).to(device)
-    model_path = Path("models/model_5001216.pth")
-    model.load_state_dict(torch.load(model_path))
+    ckpt = torch.load(latest_checkpoint(), map_location=device)
+    model.load_state_dict(ckpt["model"])
     model.eval()
 
     for _ in range(EPISODES):
@@ -38,7 +38,6 @@ def watch():
             obs, _, terminated, truncated, _ = env.step(action.item())
             done = terminated or truncated
 
-            env.render()
             time.sleep(STEP_DURATION)
 
     env.close()

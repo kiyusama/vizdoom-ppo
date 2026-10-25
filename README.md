@@ -1,1 +1,1 @@
-# visdoom-ppo
+# vizdoom-ppo
