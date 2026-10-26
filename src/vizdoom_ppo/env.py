@@ -7,7 +7,7 @@ from gymnasium.wrappers import (
     ResizeObservation,
 )
 
-ENV_ID = "vizdoom.gymnasium_wrapper:VizdoomDefendLine-v1"
+ENV_ID = "vizdoom.gymnasium_wrapper:VizdoomDefendCenter-v1"
 WIDTH = 84
 HEIGHT = 84
 NUM_FRAMES = 4

@@ -16,7 +16,7 @@ from vizdoom_ppo.model import ActorCriticCNN
 
 # ハイパーパラメータ
 NUM_ENVS = 32
-TOTAL_STEPS = 5_000_000
+TOTAL_STEPS = 20_000_000
 ROLLOUT_INTERVAL = 128
 LR = 0.0001
 GAMMA = 0.99
